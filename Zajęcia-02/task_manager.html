@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Manager</title>
+    <style>
+        body { font-family: Arial; background: #f0f4f8; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { background: #3498db; color: white; padding: 30px; text-align: center; }
+        .input-section { padding: 20px; background: #f9f9f9; border-bottom: 1px solid #e0e0e0; }
+        .input-group { display: flex; gap: 10px; }
+        input { flex: 1; padding: 12px; font-size: 16px; border: 2px solid #ddd; border-radius: 5px; }
+        button { padding: 12px 30px; background: #27ae60; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #229954; }
+        .tasks-list { padding: 20px; }
+        .task { display: flex; align-items: center; padding: 15px; background: #f9f9f9; margin-bottom: 10px; border-radius: 5px; }
+        .task-text { flex: 1; margin: 0 15px; }
+        .task.completed .task-text { text-decoration: line-through; color: #999; }
+        .delete-btn { background: #e74c3c; padding: 8px 12px; font-size: 14px; }
+        .delete-btn:hover { background: #c0392b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Task Manager</h1>
+            <p><span id="taskCount">0</span> zadan</p>
+        </div>
+        <div class="input-section">
+            <div class="input-group">
+                <input type="text" id="taskInput" placeholder="Nowe zadanie...">
+                <button id="addBtn">Dodaj</button>
+            </div>
+        </div>
+        <div class="tasks-list" id="tasksList"></div>
+    </div>
+
+    <script>
+        var tasks = [];
+        var taskInput = document.getElementById('taskInput');
+        var addBtn = document.getElementById('addBtn');
+        var tasksList = document.getElementById('tasksList');
+
+        function addTask() {
+            var text = taskInput.value.trim();
+            if (text === '') return;
+            tasks.push({ id: Date.now(), text: text, done: false });
+            taskInput.value = '';
+            show();
+        }
+
+        function show() {
+            tasksList.innerHTML = '';
+            for (var i = 0; i < tasks.length; i++) {
+                var t = tasks[i];
+                var div = document.createElement('div');
+                div.className = 'task' + (t.done ? ' completed' : '');
+                div.innerHTML = '<input type="checkbox" ' + (t.done ? 'checked' : '') + '>' +
+                    '<span class="task-text">' + t.text + '</span>' +
+                    '<button class="delete-btn">X</button>';
+                
+                (function(id) {
+                    div.querySelector('input').onclick = function() { toggleTask(id); };
+                    div.querySelector('.delete-btn').onclick = function() { deleteTask(id); };
+                })(t.id);
+                
+                tasksList.appendChild(div);
+            }
+        }
+
+        function toggleTask(id) {
+            for (var i = 0; i < tasks.length; i++) {
+                if (tasks[i].id === id) tasks[i].done = !tasks[i].done;
+            }
+            show();
+        }
+
+        function deleteTask(id) {
+            var newTasks = [];
+            for (var i = 0; i < tasks.length; i++) {
+                if (tasks[i].id !== id) newTasks.push(tasks[i]);
+            }
+            tasks = newTasks;
+            show();
+        }
+
+        addBtn.onclick = addTask;
+        taskInput.onkeypress = function(e) { if (e.key === 'Enter') addTask(); };
+        show();
+    </script>
+</body>
+</html>
