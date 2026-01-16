@@ -1,1 +1,1 @@
-Adding a task manager to Zajecia02.
+Addingg task manager to Zajecia-02.
